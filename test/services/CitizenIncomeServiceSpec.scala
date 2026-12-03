@@ -49,7 +49,9 @@ class CitizenIncomeServiceSpec extends PlaySpec {
         "AA666666A" -> errorNotFoundNino
       ),
       INTERNAL_SERVER_ERROR -> Seq(
-        "AA777777A" -> serverError,
+        "AA777777A" -> serverError
+      ),
+      SERVICE_UNAVAILABLE -> Seq(
         "AA888888A" -> serviceUnavailable
       )
     ) foreach {

@@ -19,8 +19,8 @@ package services
 import com.google.inject.Inject
 import play.api.Logger
 import play.api.mvc.Result
-import play.api.mvc.Results.{InternalServerError, NotFound, Ok}
-import repositories.CitizenIncomeRepository._
+import play.api.mvc.Results.{InternalServerError, NotFound, Ok, ServiceUnavailable}
+import repositories.CitizenIncomeRepository.*
 
 class CitizenIncomeService @Inject() () {
 
@@ -33,7 +33,7 @@ class CitizenIncomeService @Inject() () {
     "AA444444A" -> Ok(successNoMatch),
     "AA555555A" -> NotFound(errorNotFound),
     "AA777777A" -> InternalServerError(serverError),
-    "AA888888A" -> InternalServerError(serviceUnavailable),
+    "AA888888A" -> ServiceUnavailable(serviceUnavailable),
     "AA777771A" -> Ok(singleEmpSingleTaxYear),
     "AA777772A" -> Ok(multipleEmpSingleTaxYear),
     "AA777773A" -> Ok(multipleEmpMultipleTaxYears),
