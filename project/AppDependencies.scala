@@ -10,7 +10,8 @@ object AppDependencies {
   val compile: Seq[ModuleID] = Seq(
     ws,
     "uk.gov.hmrc"                       %% s"bootstrap-backend-$playVersion" % bootstrapPlayVersion,
-    "uk.gov.hmrc"                       %% s"domain-$playVersion"            % "13.0.0"
+    "uk.gov.hmrc"                       %% s"domain-$playVersion"            % "13.0.0",
+    "com.networknt"                     %  "json-schema-validator"           % "3.0.1"
   )
 
   val test: Seq[ModuleID] = Seq(
