@@ -18,21 +18,20 @@ package controllers
 
 import org.apache.pekko.stream.Materializer
 import org.apache.pekko.stream.testkit.NoMaterializer
-import org.mockito.ArgumentMatchers
 import org.mockito.Mockito.{reset, when}
 import org.scalacheck.{Arbitrary, Gen}
 import org.scalatest.BeforeAndAfterEach
-import org.scalatest.matchers.must.Matchers._
+import org.scalatest.matchers.must.Matchers.*
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import play.api.Application
 import play.api.inject.bind
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.libs.json.{JsValue, Json}
-import play.api.mvc.Result
-import play.api.mvc.Results._
-import play.api.test.Helpers._
-import play.api.test.{FakeHeaders, FakeRequest, Injecting}
-import services.{CitizenIncomeService, SchemaValidator}
+import play.api.mvc.Results.*
+import play.api.mvc.{AnyContentAsJson, Result}
+import play.api.test.Helpers.*
+import play.api.test.{FakeRequest, Injecting}
+import services.CitizenIncomeService
 import test_utils.UnitSpec
 
 import scala.concurrent.Future
@@ -59,25 +58,20 @@ class RetrieveCitizenIncomeControllerSpec
       |}""".stripMargin
   )
 
-  def fakeRequest(json: JsValue = validRequestJson): FakeRequest[JsValue] =
-    FakeRequest("POST", "/", FakeHeaders(Seq(("Content-type", "application/json"))), json)
+  def fakeRequest(json: JsValue = validRequestJson): FakeRequest[AnyContentAsJson] =
+    FakeRequest("POST", "/").withJsonBody(json)
 
   val mockStubService: CitizenIncomeService = mock[CitizenIncomeService]
-  val mockSchemaValidation: SchemaValidator = mock[SchemaValidator]
   val SUT: RetrieveCitizenIncomeController  = inject[RetrieveCitizenIncomeController]
 
   override def beforeEach(): Unit = {
     super.beforeEach()
     reset(mockStubService)
-    reset(mockSchemaValidation)
   }
 
   override def fakeApplication(): Application =
     GuiceApplicationBuilder()
-      .overrides(
-        bind[CitizenIncomeService].toInstance(mockStubService),
-        bind[SchemaValidator].toInstance(mockSchemaValidation)
-      )
+      .overrides(bind[CitizenIncomeService].toInstance(mockStubService))
       .build()
 
   "getRetrieveCitizenIncome" must {
@@ -91,43 +85,11 @@ class RetrieveCitizenIncomeControllerSpec
 
         forAll(resultsGenerator) { generatedResult =>
           when(mockStubService.getRetrieveCitizenIncome(nino)).thenReturn(generatedResult)
-          when(mockSchemaValidation.isJsonValid(ArgumentMatchers.any())).thenReturn(true)
           val result = SUT.getRetrieveCitizenIncome(nino)(fakeRequest())
           status(result) mustBe generatedResult.header.status
           contentAsString(result) mustBe contentAsString(Future.successful(generatedResult))
         }
       }
-    }
-
-    "Return BadRequest" when {
-      "the Json does not match the schema" in {
-
-        val expectedJson: JsValue = Json.parse(
-          """ |{
-            |"code":"INVALID_PAYLOAD",
-            |"reason":"Submission has not passed validation. Invalid Payload."
-            |}""".stripMargin
-        )
-
-        val invalidRequestJson: JsValue = Json.parse(
-          """{
-            |  "fromDate": "2016-12-31",
-            |  "toDate": "2017-12-31",
-            |  "surname": "Smith",
-            |  "firstName": "John",
-            |  "gender": "M"
-            |}""".stripMargin
-        )
-
-        val invalidJsonFakeRequest = fakeRequest(invalidRequestJson)
-        when(mockSchemaValidation.isJsonValid(ArgumentMatchers.any())).thenReturn(false)
-
-        val response = SUT.getRetrieveCitizenIncome(nino)(invalidJsonFakeRequest)
-
-        status(response) mustBe BAD_REQUEST
-        contentAsJson(response) mustBe expectedJson
-      }
-
     }
   }
 }

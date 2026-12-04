@@ -17,30 +17,15 @@
 package controllers
 
 import javax.inject.Inject
-import play.api.libs.json._
-import play.api.mvc.{Action, ControllerComponents}
-import services.{CitizenIncomeService, SchemaValidator}
+import play.api.mvc.{Action, AnyContent, ControllerComponents}
+import services.CitizenIncomeService
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 
 class RetrieveCitizenIncomeController @Inject() (
     citizenIncomeService: CitizenIncomeService,
-    schemaValidator: SchemaValidator,
     cc: ControllerComponents
 ) extends BackendController(cc) {
 
-  def getRetrieveCitizenIncome(nino: String): Action[JsValue] =
-    Action(parse.json) { implicit request =>
-      if (schemaValidator.isJsonValid(request.body))
-        citizenIncomeService.getRetrieveCitizenIncome(nino)
-      else
-        BadRequest(
-          JsObject(
-            Map(
-              "code"   -> JsString("INVALID_PAYLOAD"),
-              "reason" -> JsString("Submission has not passed validation. Invalid Payload.")
-            )
-          )
-        )
-    }
-
+  def getRetrieveCitizenIncome(nino: String): Action[AnyContent] =
+    Action(citizenIncomeService.getRetrieveCitizenIncome(nino))
 }

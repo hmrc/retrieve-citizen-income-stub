@@ -10,8 +10,7 @@ object AppDependencies {
   val compile: Seq[ModuleID] = Seq(
     ws,
     "uk.gov.hmrc"                       %% s"bootstrap-backend-$playVersion" % bootstrapPlayVersion,
-    "uk.gov.hmrc"                       %% s"domain-$playVersion"            % "13.0.0",
-    "com.github.everit-org.json-schema" %  "org.everit.json.schema"          % "1.14.4"
+    "uk.gov.hmrc"                       %% s"domain-$playVersion"            % "13.0.0"
   )
 
   val test: Seq[ModuleID] = Seq(
