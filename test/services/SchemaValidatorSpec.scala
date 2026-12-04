@@ -17,9 +17,9 @@
 package services
 
 import org.scalatestplus.play.PlaySpec
-import play.api.libs.json._
+import play.api.libs.json.*
 
-class SchemaValidationSpec extends PlaySpec {
+class SchemaValidatorSpec extends PlaySpec {
 
   val testSchemaValidaton: SchemaValidator = new SchemaValidator
 

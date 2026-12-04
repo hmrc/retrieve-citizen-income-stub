@@ -17,7 +17,7 @@
 package controllers
 
 import javax.inject.Inject
-import play.api.libs.json._
+import play.api.libs.json.*
 import play.api.mvc.{Action, ControllerComponents}
 import services.{CitizenIncomeService, SchemaValidator}
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController

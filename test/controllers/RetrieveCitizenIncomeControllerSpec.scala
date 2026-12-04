@@ -22,15 +22,15 @@ import org.mockito.ArgumentMatchers
 import org.mockito.Mockito.{reset, when}
 import org.scalacheck.{Arbitrary, Gen}
 import org.scalatest.BeforeAndAfterEach
-import org.scalatest.matchers.must.Matchers._
+import org.scalatest.matchers.must.Matchers.*
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 import play.api.Application
 import play.api.inject.bind
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.libs.json.{JsValue, Json}
 import play.api.mvc.Result
-import play.api.mvc.Results._
-import play.api.test.Helpers._
+import play.api.mvc.Results.*
+import play.api.test.Helpers.*
 import play.api.test.{FakeHeaders, FakeRequest, Injecting}
 import services.{CitizenIncomeService, SchemaValidator}
 import test_utils.UnitSpec
