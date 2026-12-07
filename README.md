@@ -15,7 +15,7 @@ The following NINOs will return the following data (see conf/resources for the j
     "AA444444A" -> Ok(successNoMatch),
     "AA555555A" -> NotFound(errorNotFound),
     "AA777777A" -> InternalServerError(serverError),
-    "AA888888A" -> InternalServerError(serviceUnavailable),
+    "AA888888A" -> ServiceUnavailable(serviceUnavailable),
     "AA777771A" -> Ok(singleEmpSingleTaxYear),
     "AA777772A" -> Ok(multipleEmpSingleTaxYear),
     "AA777773A" -> Ok(multipleEmpMultipleTaxYears),

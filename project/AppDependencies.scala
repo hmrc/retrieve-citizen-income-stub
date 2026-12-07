@@ -4,14 +4,14 @@ import sbt.*
 
 object AppDependencies {
 
-  private val bootstrapPlayVersion = "10.8.0"
+  private val bootstrapPlayVersion = "10.9.0"
   private val playVersion = "play-30"
 
   val compile: Seq[ModuleID] = Seq(
     ws,
     "uk.gov.hmrc"                       %% s"bootstrap-backend-$playVersion" % bootstrapPlayVersion,
     "uk.gov.hmrc"                       %% s"domain-$playVersion"            % "13.0.0",
-    "com.github.everit-org.json-schema" %  "org.everit.json.schema"          % "1.14.4"
+    "com.networknt"                     %  "json-schema-validator"           % "3.0.1"
   )
 
   val test: Seq[ModuleID] = Seq(

@@ -17,31 +17,27 @@
 package services
 
 import com.google.inject.Inject
-import org.everit.json.schema.Schema
-import org.everit.json.schema.loader.SchemaLoader
-import org.json.{JSONObject, JSONTokener}
+import com.networknt.schema.{InputFormat, Schema, SchemaLocation, SchemaRegistry, SpecificationVersion}
 import play.api.Logger
 import play.api.libs.json.{JsValue, Json}
 
-import scala.io.Source
-import scala.util.{Failure, Success, Try}
+import scala.jdk.CollectionConverters.*
 
-class SchemaValidator @Inject() () {
+class SchemaValidator @Inject()() {
 
   private val logger: Logger = Logger(this.getClass)
 
-  private val requestSchema: Schema = {
-    val resource = getClass.getResourceAsStream("/schemas/des-request-schema-v1.json")
-    val json     = new JSONObject(new JSONTokener(Source.fromInputStream(resource).mkString))
-    SchemaLoader.load(json)
-  }
+  private val schemaLocation = "classpath:/schemas/des-request-schema-v1.json"
+  
+  private val requestSchema: Schema =
+    SchemaRegistry
+      .withDefaultDialect(SpecificationVersion.DRAFT_4)
+      .getSchema(SchemaLocation.of(schemaLocation))
 
-  def isJsonValid(json: JsValue): Boolean =
-    Try(requestSchema.validate(new JSONObject(Json.stringify(json)))) match {
-      case Success(_) => true
-      case Failure(error) =>
-        logger.debug(s"Json request is not valid: $error")
-        false
-    }
+  def isJsonValid(json: JsValue): Boolean = {
+    val errors = requestSchema.validate(Json.stringify(json), InputFormat.JSON).asScala.toList
+    if (errors.nonEmpty) logger.debug(s"Json request is not valid: ${errors.mkString(", ")}")
+    errors.isEmpty
+  }
 
 }
